@@ -1,118 +1,161 @@
-🤖 Smart Gallery: Serverless AI Image Recognition
+# 🤖 Smart Gallery: Serverless AI Image Recognition
 
-A full-stack, event-driven cloud application that uses Computer Vision to automatically tag and categorize images. Built with React, Python, Terraform, and AWS.
+A full-stack, event-driven **cloud application** that uses Computer Vision to automatically tag and categorize images.  
+Built with **React, Python, Terraform, and AWS**.
 
-🚀 Live Demo
+---
 
-View Live Application
-(Note: This is a demo link. If it is down, the project has been spun down to save costs.)
+## 🚀 Live Demo
 
-🏗️ Architecture
+🔗 **View Live Application** : http://smart-gallery-frontend-c141e9d6.s3-website-us-east-1.amazonaws.com 
+> *(Note: This is a demo endpoint. If it is down, the project has been shut down to reduce costs.)*
 
-This project leverages a Serverless architecture to ensure zero cost when idle and infinite scalability during bursts of traffic.
+---
 
-Frontend (React + Vite): Uploads images directly to S3 (bypassing the server for speed).
+## 🏗️ Architecture
 
-S3 Bucket (Storage): Stores the raw images and triggers an event notification.
+This project uses a **Serverless architecture** to ensure:
+- 💸 **Zero cost when idle**
+- 📈 **Automatic scalability** during traffic spikes
 
-AWS Lambda (Compute): Captures the S3 event and sends the image to Amazon Rekognition.
+### Architecture Flow
 
-Amazon Rekognition (AI): Analyzes the image for labels ("Dog", "Outdoors") and emotions ("Happy").
+User
+↓
+React Frontend (Vite)
+↓ (Direct Upload)
+Amazon S3 (Image Storage)
+↓ (Event Trigger)
+AWS Lambda (Python)
+↓
+Amazon Rekognition (AI)
+↓
+Amazon DynamoDB (Metadata Storage)
 
-Amazon DynamoDB (Database): Stores the image metadata and AI tags for fast retrieval.
 
-CloudFront (CDN): (Optional) Caches the frontend for global low-latency access.
+### Components Breakdown
 
-🛠️ Tech Stack
+- **Frontend (React + Vite)**  
+  Uploads images directly to S3 for optimal performance.
 
-Infrastructure as Code: Terraform
+- **Amazon S3 (Storage)**  
+  Stores images and emits event notifications.
 
-Cloud Provider: AWS (Free Tier eligible)
+- **AWS Lambda (Compute)**  
+  Reacts to S3 events and sends images to Rekognition.
 
-Frontend: React, Vite, AWS SDK v3
+- **Amazon Rekognition (AI)**  
+  Detects labels like `Dog`, `Nature`, and facial emotions like `Happy`.
 
-Backend: Python 3.9 (Boto3)
+- **Amazon DynamoDB (Database)**  
+  Stores image metadata and AI-generated tags.
 
-AI/ML: Amazon Rekognition
+- **CloudFront (Optional CDN)**  
+  Enables global distribution of the frontend.
 
-Database: DynamoDB (On-Demand Capacity)
+---
 
-Storage: Amazon S3
+## 🛠️ Tech Stack
 
-✨ Key Features
+| Layer | Technology |
+|------|-----------|
+| Infrastructure | Terraform |
+| Cloud | AWS (Free Tier eligible) |
+| Frontend | React, Vite, AWS SDK v3 |
+| Backend | Python 3.9, Boto3 |
+| AI/ML | Amazon Rekognition |
+| Database | DynamoDB (On-Demand) |
+| Storage | S3 |
 
-Event-Driven Processing: No servers running 24/7. The backend only "wakes up" when an image is uploaded.
+---
 
-Automated Tagging: Uses Deep Learning to detect objects, scenes, and facial emotions with >90% confidence.
+## ✨ Key Features
 
-Infrastructure as Code: The entire environment (IAM roles, Buckets, Tables, Functions) is provisioned via Terraform, ensuring reproducibility.
+✅ **Event-Driven Processing**  
+No servers running 24/7. Functions run only on uploads.
 
-Secure Storage: Uses S3 Block Public Access configurations and least-privilege IAM policies.
+✅ **Automated Tagging**  
+Deep learning detects scenes, emotions, and objects with high accuracy.
 
-⚙️ How to Run Locally
+✅ **Infrastructure as Code**  
+Fully reproducible environment via Terraform.
 
-Prerequisites
+✅ **Secure Storage**  
+S3 Block Public Access + least-privilege IAM.
 
-Node.js & npm
+---
 
-Terraform installed
+## ⚙️ Run Locally
 
-AWS CLI configured with Administrator access
+### ✅ Prerequisites
 
-1. Provision Infrastructure
+- Node.js & npm
+- Terraform installed
+- AWS CLI configured with **admin access**
 
+---
+
+### 🔧 Provision Infrastructure
+
+```
 cd terraform
 terraform init
 terraform apply
-# Type 'yes' to confirm. This creates the S3 buckets, DynamoDB table, and Lambda function.
+Type yes when prompted.
 
-
-2. Configure Frontend
-
-Create a .env.local file in the frontend directory with the outputs from Terraform:
+🖥️ Configure Frontend
+Create .env.local inside the frontend/ directory:
 
 VITE_AWS_REGION=us-east-1
-VITE_UPLOAD_BUCKET_NAME=smart-gallery-uploads-xxxxxx
+VITE_UPLOAD_BUCKET_NAME=smart-gallery-uploads-xxxxx
 VITE_TABLE_NAME=smart-gallery-metadata
 VITE_ACCESS_KEY_ID=YOUR_AWS_ACCESS_KEY
 VITE_SECRET_ACCESS_KEY=YOUR_AWS_SECRET_KEY
+▶️ Start Application
 
-
-3. Start the App
 
 cd frontend
 npm install
 npm run dev
-
-
 📂 Project Structure
 
 smart-gallery/
-├── backend/             # Python Lambda function code
-│   └── main.py          # The AI processing logic
-├── frontend/            # React application
-│   ├── src/             # Components and CSS
-│   └── vite.config.js   # Build configuration
-├── terraform/           # Infrastructure as Code
-│   ├── main.tf          # Provider setup
-│   ├── lambda.tf        # Function & S3 Triggers
-│   ├── storage.tf       # S3 Buckets & Policies
-│   ├── database.tf      # DynamoDB definitions
-│   └── iam.tf           # Security roles & policies
+├── backend/           # Python Lambda code
+│   └── main.py        # AI + Rekognition logic
+├── frontend/          # React frontend
+│   ├── src/           
+│   └── vite.config.js
+├── terraform/         # IaC using Terraform
+│   ├── main.tf
+│   ├── lambda.tf
+│   ├── storage.tf
+│   ├── database.tf
+│   └── iam.tf
 └── README.md
 
 
-🧠 Lessons Learned & Decisions
+🧠 Learnings & Engineering Decisions
+✅ Why Lambda over EC2?
+Uploads are unpredictable. Lambda avoids paying for idle time.
 
-Why Lambda over EC2?
-Since image uploads are sporadic, running an EC2 instance 24/7 would be a waste of money. Lambda allows us to pay only for the milliseconds of compute used to process an image.
+✅ Why DynamoDB?
+Low-latency key-value mapping for ImageID → Tags.
 
-Why DynamoDB?
-We need a fast key-value store to map ImageID -> Tags. DynamoDB's "On-Demand" mode fits the serverless model perfectly compared to RDS.
+✅ AWS SDK v3 Fix
+Resolved getReader() compatibility issues in Vite with:
 
-Handling AWS SDK v3 Compatibility:
-Encountered issues with Vite and the AWS SDK stream handling (getReader error). Solved by configuring the S3 Client with requestChecksumCalculation: "WHEN_REQUIRED".
 
+requestChecksumCalculation: "WHEN_REQUIRED"
 🛡️ Security Note
+⚠️ Access Keys are included in the frontend for demo purposes only.
 
-This project uses IAM Access Keys in the frontend for demonstration simplicity. In a production enterprise environment, I would upgrade this to use Amazon Cognito Identity Pools to exchange temporary tokens for guest users, keeping long-term credentials out of the browser.
+Production-ready upgrade:
+
+Use Amazon Cognito Identity Pools
+
+Issue short-lived credentials
+
+Never expose IAM secrets in the browser
+
+💡 This project demonstrates real-world cloud architecture, not just a demo app.
+Built with cost optimization, scalability, and security in mind.
