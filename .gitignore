@@ -1,0 +1,23 @@
+Terraform
+
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
+
+Environment Variables (Security!)
+
+.env
+.env.local
+
+Node Modules & Build
+
+node_modules/
+dist/
+frontend/dist/
+
+OS Files
+
+.DS_Store
+Thumbs.db
+
